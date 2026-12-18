@@ -2,6 +2,8 @@
 
 A small, friendly web app for learning Hangul and basic Korean vocabulary. No build step, no frameworks, no account: open it in a browser and start learning.
 
+**Live:** https://alexanderdeus68-sudo.github.io/korean-learning-app/
+
 ## What's inside
 
 - **Hangul alphabet** — all 14 basic consonants and 10 basic vowels, with a pronunciation tip, an example word, and text-to-speech playback. Mark letters as learned.
@@ -25,10 +27,12 @@ You can also just open `index.html` directly in a browser; everything is plain H
 
 ## Deploy on GitHub Pages
 
-1. Push the repo to GitHub (see below).
-2. Go to **Settings → Pages**.
-3. Under **Source**, choose **Deploy from a branch**, select `main` and `/ (root)`, then **Save**.
-4. After a minute, your app is live at `https://<your-username>.github.io/<repo-name>/`.
+The site is live at https://alexanderdeus68-sudo.github.io/korean-learning-app/
+(deploy source: `main` branch, `/ (root)`).
+
+To redeploy, push to `main` — GitHub Pages builds automatically. If you ever
+need to switch it on again: **Settings → Pages → Source → Deploy from a
+branch → `main` / `/` → Save**.
 
 ## Project structure
 
