@@ -15,12 +15,12 @@ function quizStartView() {
       <div>
         <p class="eyebrow">Check yourself</p>
         <h1>Quiz time</h1>
-        <p class="view-sub">Eight quick questions mixing Hangul sounds and vocabulary. Choose an answer and get instant feedback.</p>
+        <p class="view-sub">Eight quick questions mixing Hangul sounds and words from every pack. Choose an answer and get instant feedback.</p>
       </div>
       <div class="card quiz-start-card">
         <p class="quiz-start-label">Best score</p>
         <p class="quiz-start-score">${best ? `${best.score} / ${best.total}` : "—"}</p>
-        <p class="quiz-start-meta">${taken} quiz${taken === 1 ? "" : "s"} taken</p>
+        <p class="quiz-start-meta">${taken} ${taken === 1 ? "quiz" : "quizzes"} taken · ${totalStudyWords()} words across all packs</p>
         <button class="btn primary wide" data-action="start-quiz">Start quiz</button>
       </div>
     </div>
@@ -51,6 +51,7 @@ function quizQuestionView() {
       ${question.type === "letter" ? `<div class="quiz-letter" aria-hidden="true">${question.char}</div>` : ""}
       <p class="quiz-prompt">${escapeHtml(question.prompt)}</p>
       ${question.sub ? `<p class="quiz-sub">${escapeHtml(question.sub)}</p>` : ""}
+      ${question.word ? `<p class="quiz-link-row">${naverLink(question.word, "Naver", "quiz-naverb")}</p>` : ""}
 
       <div class="quiz-options">
         ${question.options
@@ -85,6 +86,9 @@ function feedbackMarkup(question) {
     <div class="quiz-feedback ${correct ? "is-correct" : "is-incorrect"}">
       <strong>${correct ? "✓ Correct" : "Not quite"}</strong>
       <p>${escapeHtml(question.note)}</p>
+      ${(question.answerWord || question.word)
+        ? `<p>${naverLink(question.answerWord || question.word, "Look up in Naver", "naver-inline")}</p>`
+        : ""}
     </div>
     <div class="quiz-next-row">
       <button class="btn primary" data-action="next-question">${isLast ? "See results" : "Next question"}</button>
@@ -187,12 +191,13 @@ function shuffle(array) {
 function buildQuiz(count = 8) {
   const questions = [];
   const usedWords = new Set();
-  const shuffledWords = shuffle(VOCAB);
+  const studyWords = getAllStudyWords();
+  const shuffledWords = shuffle(studyWords);
 
   // Three questions: what does this Korean word mean?
   shuffledWords.filter((word) => !usedWords.has(word.id)).slice(0, 3).forEach((word) => {
     usedWords.add(word.id);
-    const wrong = shuffle(VOCAB.filter((item) => item.id !== word.id))
+    const wrong = shuffle(studyWords.filter((item) => item.id !== word.id))
       .map((item) => item.meaning)
       .filter((meaning, index, array) => array.indexOf(meaning) === index && meaning !== word.meaning)
       .slice(0, 3);
@@ -202,6 +207,7 @@ function buildQuiz(count = 8) {
       type: "meaning",
       prompt: word.korean,
       sub: word.roman,
+      word: word.korean,
       options,
       correct: options.indexOf(word.meaning),
       note: `${word.korean} (${word.roman}) means ${word.meaning}.`,
@@ -213,7 +219,7 @@ function buildQuiz(count = 8) {
   // Two questions: which Korean word matches this English meaning?
   shuffledWords.filter((word) => !usedWords.has(word.id)).slice(0, 2).forEach((word) => {
     usedWords.add(word.id);
-    const wrong = shuffle(VOCAB.filter((item) => item.id !== word.id))
+    const wrong = shuffle(studyWords.filter((item) => item.id !== word.id))
       .map((item) => item.korean)
       .filter((korean, index, array) => array.indexOf(korean) === index && korean !== word.korean)
       .slice(0, 3);
@@ -223,6 +229,7 @@ function buildQuiz(count = 8) {
       type: "identify",
       prompt: `What is the Korean word for “${word.meaning}”?`,
       sub: "",
+      answerWord: word.korean,
       options,
       correct: options.indexOf(word.korean),
       note: `“${word.meaning}” is ${word.korean} (${word.roman}).`,

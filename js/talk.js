@@ -356,6 +356,7 @@ function freeTalkView() {
             <strong>Free talk</strong>
             <span id="talk-status" aria-live="polite">${talk.messages.length ? "Tap the mic to speak, or type your answer." : "Tap start to begin"}</span>
           </div>
+          <button class="btn ghost small" data-action="go-view" data-view="dictionary">Dictionary</button>
           <button class="btn ghost small" data-action="free-to-lesson">Lessons</button>
           <button class="btn ghost small" data-action="free-start">New chat</button>
         </div>
@@ -422,11 +423,14 @@ function freeTalkView() {
         <div class="talk-quick-list">
           ${TALK_PHRASES.map(
             (phrase) => `
+            <div class="talk-quick-item">
               <button class="talk-quick" data-action="free-use-prompt" data-prompt="${escapeHtml(phrase.ko)}">
                 <strong>${escapeHtml(phrase.ko)}</strong>
                 <span>${escapeHtml(phrase.roman)}</span>
                 <em>${escapeHtml(phrase.en)}</em>
               </button>
+              <a class="talk-quick-naver" href="${naverUrl(phrase.ko)}" target="_blank" rel="noopener noreferrer">Naver</a>
+            </div>
             `
           ).join("")}
         </div>

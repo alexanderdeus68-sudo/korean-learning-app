@@ -229,7 +229,10 @@ function sylOutputMarkup() {
   return `
     <div class="syl-output" style="display:grid;justify-items:center;gap:10px;padding:24px 18px;border:1px solid var(--line);border-radius:18px;background:#fbf7ee;">
       <div class="syl-syllable" style="font-size:4.2rem;line-height:1;font-weight:900;color:var(--green-dark);">${escapeHtml(syllable)}</div>
-      <div class="syl-roman" style="font-size:1.35rem;font-weight:900;">${escapeHtml(roman)}</div>
+      <div class="syl-roman-wrap">
+        <div class="syl-roman" style="font-size:1.35rem;font-weight:900;">${escapeHtml(roman)}</div>
+        <a class="naver-inline" href="${naverUrl(syllable)}" target="_blank" rel="noopener noreferrer">Naver</a>
+      </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
         <button class="btn ghost small" data-action="syl-speak" data-syl="${escapeHtml(syllable)}">🔊 Hear it</button>
         <button class="btn ghost small" data-action="syl-surprise">🎲 Surprise me</button>

@@ -733,6 +733,7 @@ function talkView() {
     <div class="talk-layout">
       <section class="card talk-card" aria-label="Voice conversation">
         <div class="talk-toolbar">
+          <button class="btn ghost small" data-action="go-view" data-view="dictionary">Dictionary</button>
           <button class="btn ghost small" data-action="tutor-free">Free talk</button>
           <div class="seg" role="group" aria-label="Tutor language">
             <button class="seg-btn ${tutorState.mode === "ko" ? "is-active" : ""}"

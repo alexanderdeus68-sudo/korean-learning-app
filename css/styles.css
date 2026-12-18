@@ -2847,3 +2847,247 @@ body.modal-open {
     padding: 30px 18px;
   }
 }
+
+/* ---------------------------------------------------------------
+   Flashcard packs
+   --------------------------------------------------------------- */
+
+.pack-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 18px 0 20px;
+}
+
+.pack-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pack-group-label {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pack-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pack-chip {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pack-chip span {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.pack-chip:hover {
+  border-color: var(--primary);
+}
+
+.pack-chip.is-active {
+  background: var(--green-dark);
+  border-color: var(--green-dark);
+  color: #fff;
+}
+
+.pack-chip.is-active span {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.pack-empty-hint {
+  align-self: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pack-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pack-form,
+.pack-manager {
+  margin-bottom: 18px;
+}
+
+.pack-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.pack-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pack-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pack-field input:focus {
+  outline: 3px solid rgba(210, 74, 56, 0.2);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+
+.pack-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pack-word-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pack-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.pack-word-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pack-word-main span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.pack-error {
+  margin: 12px 0 0;
+  color: #b3261e;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.empty-pack {
+  padding: 28px;
+  text-align: center;
+}
+
+.empty-pack h2 {
+  margin-top: 0;
+}
+
+.empty-pack .pack-form-row {
+  justify-content: center;
+}
+
+.flashcard-ko .naver-inline,
+.flashcard-roman .naver-inline {
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+.quiz-link-row {
+  margin: -4px 0 12px;
+}
+
+.quiz-naverb {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.quiz-naverb:hover {
+  text-decoration: underline;
+}
+
+.syl-roman-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.talk-quick-item {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.talk-quick-item .talk-quick {
+  flex: 1;
+}
+
+.talk-quick-naver {
+  align-self: flex-start;
+  margin-top: 16px;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.talk-quick-naver:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .pack-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pack-word {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .empty-pack {
+    padding: 22px 18px;
+  }
+}

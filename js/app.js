@@ -100,7 +100,8 @@ function countLearnedLetters() {
 }
 
 function countKnownWords() {
-  return progress.knownWords.filter((id) => VOCAB.some((word) => word.id === id)).length;
+  const knownIds = new Set(getAllStudyWords().map((word) => word.id));
+  return progress.knownWords.filter((id) => knownIds.has(id)).length;
 }
 
 function tutorQuickMeta() {
@@ -113,7 +114,8 @@ function tutorQuickMeta() {
 }
 
 function currentDeck() {
-  return VOCAB.filter((word) => state.vocabCategory === "All" || word.category === state.vocabCategory);
+  const pack = getActivePack();
+  return pack ? pack.words : [];
 }
 
 /* ---------------------------------------------------------------
@@ -144,6 +146,7 @@ function handleClick(event) {
       speak(trigger.dataset.ko);
       break;
     case "flip-card":
+      if (event.target.closest("a")) return;
       state.flipped = !state.flipped;
       render();
       break;
@@ -344,6 +347,7 @@ function openLetter(id) {
     </div>
     <div class="modal-actions">
       <button class="btn ghost" data-action="listen" data-text="${escapeHtml(letter.example.ko)}">🔊 Listen</button>
+      <a class="btn ghost small" href="${naverUrl(letter.example.ko)}" target="_blank" rel="noopener noreferrer">Naver</a>
       ${learned
         ? '<span class="learned-badge">✓ Learned</span>'
         : `<button class="btn primary" data-action="mark-letter" data-id="${letter.id}">Mark as learned</button>`}
@@ -393,7 +397,7 @@ function goPreviousCard() {
 }
 
 function knowWord(id) {
-  const word = VOCAB.find((item) => item.id === id);
+  const word = findStudyWord(id);
   if (!word) return;
 
   if (!progress.knownWords.includes(id)) {
@@ -491,7 +495,7 @@ function dashboardView() {
         <span class="stat-label">Hangul letters</span>
       </div>
       <div class="stat">
-        <span class="stat-number">${knownCount}<span class="stat-total">/${VOCAB.length}</span></span>
+        <span class="stat-number">${knownCount}<span class="stat-total">/${totalStudyWords()}</span></span>
         <span class="stat-label">Words known</span>
       </div>
       <div class="stat">
@@ -530,7 +534,7 @@ function dashboardView() {
         <div class="quick-row">
           <div class="quick-text">
             <p class="quick-title">Vocabulary flashcards</p>
-            <p class="quick-meta">${knownCount} of ${VOCAB.length} words known</p>
+            <p class="quick-meta">${knownCount} of ${totalStudyWords()} words known</p>
           </div>
           <button class="btn ghost small" data-action="go-view" data-view="vocab">Open</button>
         </div>
