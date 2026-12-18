@@ -8,6 +8,7 @@ A small, friendly web app for learning Hangul and basic Korean vocabulary, with 
 
 - **Hangul alphabet** — all 14 basic consonants and 10 basic vowels, with a pronunciation tip, an example word, and text-to-speech playback. Mark letters as learned.
 - **Vocabulary flashcards** — 30 words across 5 categories (greetings, people, food & drink, around town, numbers), flip cards, category filters, and a "known" tracker.
+- **Dictionary** — 70,000+ dictionary senses (45,900 headwords) from the Korean Basic Dictionary, searchable by Korean, English, or romanization, with example sentences, level badges, and one-click links to Naver and the National Institute of Korean Language.
 - **Mixed quiz** — 8 questions per round combining letter sounds, word meanings, and word recognition. Instant feedback and a best score.
 - **Voice tutor** — a Talk tab with guided voice lessons and open free conversation. Speak or type in Korean or English; the tutor replies out loud, teaches the words you use, and tracks lesson scores.
 - **Progress that stays put** — learned letters, known words, quiz history, and a study streak are saved in `localStorage`. No server or login required.
@@ -25,6 +26,16 @@ python3 -m http.server 8000
 Then open http://localhost:8000
 
 You can also just open `index.html` directly in a browser; everything is plain HTML, CSS, and JavaScript.
+
+## Look up words in the dictionary
+
+The **Dictionary** tab bundles the Korean Basic Dictionary (한국어기초사전): 70,067 senses across 45,900 headwords, each with an English definition, part of speech, level (when the dictionary assigns one), Korean definition, and up to three example sentences.
+
+Search a Korean word, an English keyword, or a romanization (for example `학교`, `school`, or `hakgyo`). The full 24 MB dictionary downloads the first time you open the tab and is cached in memory for the session; the rest of the app loads immediately. You can mark a word as **Know it** or **Review it** — those marks are stored separately in `localStorage` under `hangul-dictionary-v1`.
+
+Every entry has **Naver Dictionary** and **국립국어원 한국어기초사전** links, so you can open the same word in Naver's dictionary or the official institute's site. This is the full Korean Basic Dictionary — 70,067 senses and 45,900 headwords — not literally every word that exists in Korean.
+
+The dictionary is a static JSON file, so it must be served over HTTP (GitHub Pages does this). If you open `index.html` directly from disk, the browser blocks the fetch and the tab shows instructions for running a local server.
 
 ## Talk to the tutor
 
@@ -60,11 +71,14 @@ branch → `main` / `/` → Save**.
 ├── index.html          # app shell and script includes
 ├── css/
 │   └── styles.css      # all styling
+├── data/
+│   └── dictionary.json # 70k+ Korean Basic Dictionary senses (loaded on demand)
 ├── js/
 │   ├── data.js         # letters, vocabulary, categories (edit me)
 │   ├── storage.js      # localStorage progress + helpers
 │   ├── app.js          # navigation, modal, dashboard, toasts
-│   ├── hangul.js       # alphabet lesson view
+│   ├── dictionary.js   # lazy dictionary loader, search, detail, learner marks
+│   ├── hangul.js       # alphabet lesson view + syllable builder/quiz
 │   ├── vocab.js        # flashcard view
 │   ├── quiz.js         # quiz logic and question builder
 │   ├── tutor.js        # structured voice lessons + lesson flow
@@ -98,7 +112,8 @@ Add letters the same way in `HANGUL_CONSONANTS` or `HANGUL_VOWELS`. Each letter 
 
 - **Audio** uses the browser's built-in speech synthesis (`speechSynthesis`). A Korean voice needs to be installed on the device/browser; if none is available, playback may sound different or silent.
 - **Speech input** uses the browser's Web Speech API. Support, language packs, and whether the service needs a connection vary by browser and OS; typing always works as a fallback.
-- **Progress is local.** Clearing browser data resets it. Nothing is sent to a server.
+- **Progress is local.** Clearing browser data resets it. There is no account or app backend; the only requests are for the app's own files and the on-demand dictionary file.
+- **Dictionary data** comes from the National Institute of Korean Language's Korean Basic Dictionary (한국어기초사전), via the `hac541309/basic_korean_dict` dataset. The dictionary data is CC BY-SA 3.0 (the source dictionary uses CC BY-SA 2.0); the app code is MIT. Credit: National Institute of Korean Language.
 - The quiz has 8 questions per round and draws from the full word list each time.
 
 ## Tech
@@ -107,8 +122,6 @@ Vanilla HTML, CSS, and JavaScript. ES2015+ features (template literals, arrow-fr
 
 ## Roadmap ideas
 
-- Compound consonants and vowels (ㄲ, ㄸ, ㅆ, ㅕ contractions, etc.)
-- Syllable-block builder and typing practice
 - Sentence drills and simple grammar lessons
 - Offline install (PWA) and downloadable study sheets
 

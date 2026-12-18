@@ -49,6 +49,12 @@ function render() {
   if (state.view === "dashboard") appEl.innerHTML = dashboardView();
   else if (state.view === "hangul") appEl.innerHTML = hangulView();
   else if (state.view === "vocab") appEl.innerHTML = vocabView();
+  else if (state.view === "dictionary") {
+    appEl.innerHTML =
+      typeof dictionaryView === "function"
+        ? dictionaryView()
+        : '<div class="view-head"><div><p class="eyebrow">Reference</p><h1>Dictionary</h1><p class="view-sub">The dictionary view could not be loaded. Please refresh the page.</p></div></div>';
+  }
   else if (state.view === "quiz") appEl.innerHTML = quizView();
   else if (state.view === "talk") appEl.innerHTML = talkView();
 
@@ -162,6 +168,30 @@ function handleClick(event) {
     case "set-hangul-tab":
       state.hangulTab = trigger.dataset.tab;
       render();
+      break;
+    case "dict-open-word":
+      openDictionaryWord(trigger.dataset.word);
+      break;
+    case "dict-close":
+      closeDictionaryDetail();
+      break;
+    case "dict-known":
+      toggleDictionaryStatus(trigger.dataset.word, "known");
+      break;
+    case "dict-review":
+      toggleDictionaryStatus(trigger.dataset.word, "review");
+      break;
+    case "dict-random":
+      randomDictionaryWord();
+      break;
+    case "dict-clear":
+      clearDictionarySearch();
+      break;
+    case "dict-retry":
+      retryDictionaryLoad();
+      break;
+    case "dict-listen":
+      speak(trigger.dataset.text, "ko-KR");
       break;
     case "start-quiz":
       startQuiz();
@@ -503,6 +533,14 @@ function dashboardView() {
             <p class="quick-meta">${knownCount} of ${VOCAB.length} words known</p>
           </div>
           <button class="btn ghost small" data-action="go-view" data-view="vocab">Open</button>
+        </div>
+
+        <div class="quick-row">
+          <div class="quick-text">
+            <p class="quick-title">Dictionary</p>
+            <p class="quick-meta">Search 70,000+ entries by Korean, English, or romanization</p>
+          </div>
+          <button class="btn ghost small" data-action="go-view" data-view="dictionary">Open</button>
         </div>
 
         <div class="quick-row">
