@@ -10,6 +10,7 @@ const state = {
   cardIndex: 0,
   flipped: false,
   quiz: null,
+  talk: null,
 };
 
 let progress = touchStudyDate(loadProgress());
@@ -22,6 +23,7 @@ const streakEl = document.getElementById("streak");
 
 let toastTimer = null;
 let koVoice = null;
+let enVoice = null;
 
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", init);
@@ -30,6 +32,7 @@ if (document.readyState === "loading") {
 }
 
 function init() {
+  if (typeof initTalkSettings === "function") initTalkSettings();
   document.addEventListener("click", handleClick);
   document.addEventListener("keydown", handleKeydown);
   modalEl.addEventListener("click", (event) => {
@@ -47,6 +50,12 @@ function render() {
   else if (state.view === "hangul") appEl.innerHTML = hangulView();
   else if (state.view === "vocab") appEl.innerHTML = vocabView();
   else if (state.view === "quiz") appEl.innerHTML = quizView();
+  else if (state.view === "talk") appEl.innerHTML = talkView();
+
+  if (state.view === "talk") {
+    const transcript = document.getElementById("talk-transcript");
+    if (transcript) transcript.scrollTop = transcript.scrollHeight;
+  }
 }
 
 function updateTabs() {
@@ -64,6 +73,8 @@ function renderStreak() {
 }
 
 function setView(view) {
+  if (view !== "talk" && tutorState.phase !== "idle") tutorPause();
+
   if (view !== "quiz" && state.view === "quiz" && state.quiz && state.quiz.finished) {
     state.quiz = null;
   }
@@ -84,6 +95,15 @@ function countLearnedLetters() {
 
 function countKnownWords() {
   return progress.knownWords.filter((id) => VOCAB.some((word) => word.id === id)).length;
+}
+
+function tutorQuickMeta() {
+  const tutor = progress.tutor || { sessions: 0, correct: 0, total: 0 };
+  const sessions = tutor.sessions || 0;
+  if (!sessions) return "No voice lessons yet";
+  const correct = tutor.correct || 0;
+  const total = tutor.total || 0;
+  return `${correct} / ${total} correct · ${sessions} session${sessions === 1 ? "" : "s"}`;
 }
 
 function currentDeck() {
@@ -158,6 +178,74 @@ function handleClick(event) {
     case "reset-progress":
       resetProgress();
       break;
+    case "tutor-mode":
+      tutorSetMode(trigger.dataset.mode);
+      break;
+    case "tutor-mute":
+      tutorToggleMute();
+      break;
+    case "tutor-scenario":
+      tutorStart(trigger.dataset.id);
+      break;
+    case "tutor-mic":
+      tutorMic();
+      break;
+    case "tutor-send":
+      tutorSend();
+      break;
+    case "tutor-replay":
+      tutorReplay(trigger.dataset.speech);
+      break;
+    case "tutor-free":
+      tutorState.freeMode = true;
+      render();
+      break;
+    case "tutor-lesson":
+      tutorState.freeMode = false;
+      render();
+      break;
+    case "free-to-lesson":
+      tutorState.freeMode = false;
+      render();
+      break;
+    case "free-start":
+      startTalk();
+      break;
+    case "free-send": {
+      const input = document.getElementById("talk-input");
+      submitTalk(input ? input.value : "", true);
+      break;
+    }
+    case "free-mic":
+      toggleListening();
+      break;
+    case "free-set-lang":
+      getTalk().tutorLang = trigger.dataset.lang;
+      saveTalkSettings(getTalk());
+      render();
+      break;
+    case "free-set-mic":
+      getTalk().micLang = trigger.dataset.lang;
+      saveTalkSettings(getTalk());
+      render();
+      break;
+    case "free-toggle": {
+      const talk = getTalk();
+      const key = trigger.dataset.toggle;
+      talk[key] = !talk[key];
+      saveTalkSettings(talk);
+      trigger.setAttribute("aria-pressed", String(talk[key]));
+      const mark = trigger.querySelector("span[aria-hidden]");
+      if (mark) mark.textContent = talk[key] ? "✓" : "○";
+      if (!talk[key] && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      break;
+    }
+    case "free-use-prompt":
+      useTalkPrompt(trigger.dataset.prompt);
+      break;
+    case "free-replay":
+      speakTutorReply({ ko: trigger.dataset.ko, en: trigger.dataset.en }, true);
+      break;
     default:
       break;
   }
@@ -166,6 +254,20 @@ function handleClick(event) {
 function handleKeydown(event) {
   if (event.key === "Escape" && !modalEl.hidden) {
     closeModal();
+    return;
+  }
+
+  if (event.key === "Escape" && tutorState.phase === "listening") {
+    tutorStopListening();
+    return;
+  }
+
+  if (event.target && event.target.id === "talk-input") {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (tutorState.freeMode) submitTalk(event.target.value, true);
+      else tutorSend();
+    }
     return;
   }
 
@@ -289,21 +391,38 @@ function loadVoices() {
   const updateVoice = () => {
     const voices = window.speechSynthesis.getVoices();
     koVoice = voices.find((voice) => /^ko/i.test(voice.lang)) || null;
+    enVoice = voices.find((voice) => /^en/i.test(voice.lang)) || null;
   };
 
   updateVoice();
   window.speechSynthesis.addEventListener("voiceschanged", updateVoice);
 }
 
-function speak(text) {
-  if (!text || !("speechSynthesis" in window)) return;
+function voiceFor(lang) {
+  const prefix = String(lang || "ko").slice(0, 2).toLowerCase();
+  if (prefix === "en") return enVoice;
+  return koVoice;
+}
+
+function speakParts(parts) {
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance !== "function") return;
+  if (!parts || !parts.length) return;
 
   window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "ko-KR";
-  utterance.rate = 0.9;
-  if (koVoice) utterance.voice = koVoice;
-  window.speechSynthesis.speak(utterance);
+  parts.forEach((part) => {
+    const lang = part.lang || "ko-KR";
+    const utterance = new SpeechSynthesisUtterance(part.text);
+    utterance.lang = lang;
+    utterance.rate = part.rate || 0.92;
+    const voice = voiceFor(lang);
+    if (voice) utterance.voice = voice;
+    window.speechSynthesis.speak(utterance);
+  });
+}
+
+function speak(text, lang) {
+  if (!text || !("speechSynthesis" in window)) return;
+  speakParts([{ text, lang: lang || "ko-KR" }]);
 }
 
 /* ---------------------------------------------------------------
@@ -327,6 +446,7 @@ function dashboardView() {
         <div class="hero-actions">
           <button class="btn primary-light" data-action="go-view" data-view="hangul">Start with Hangul</button>
           <button class="btn ghost-light" data-action="go-view" data-view="vocab">Study flashcards</button>
+          <button class="btn ghost-light" data-action="go-view" data-view="talk">Talk to the tutor</button>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -359,6 +479,14 @@ function dashboardView() {
         <div class="card-head">
           <h2 class="card-title">Continue learning</h2>
           <span class="pill">${best ? `Best ${best.score}/${best.total}` : "No quizzes yet"}</span>
+        </div>
+
+        <div class="quick-row">
+          <div class="quick-text">
+            <p class="quick-title">Talk to the tutor</p>
+            <p class="quick-meta">${tutorQuickMeta()}</p>
+          </div>
+          <button class="btn ghost small" data-action="go-view" data-view="talk">Open</button>
         </div>
 
         <div class="quick-row">
@@ -403,7 +531,7 @@ function dashboardView() {
 
 function resetProgress() {
   const confirmed = window.confirm(
-    "Reset all progress? This clears learned letters, known words, and quiz history."
+    "Reset all progress? This clears learned letters, known words, quiz history, and voice tutor progress."
   );
   if (!confirmed) return;
 
@@ -412,6 +540,8 @@ function resetProgress() {
   state.quiz = null;
   state.cardIndex = 0;
   state.flipped = false;
+  if (typeof resetTutorState === "function") resetTutorState();
+  if (typeof resetFreeTalk === "function") resetFreeTalk();
   closeModal();
   render();
   toast("Progress reset. Starting fresh!");

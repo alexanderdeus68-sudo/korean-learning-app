@@ -7,6 +7,7 @@ function defaultProgress() {
     learnedLetters: [],
     knownWords: [],
     quizzes: [],
+    tutor: { sessions: 0, correct: 0, total: 0, lastScenario: null },
     lastStudyDate: null,
     streak: 0,
   };
@@ -17,7 +18,14 @@ function loadProgress() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultProgress();
     const parsed = JSON.parse(raw);
-    return { ...defaultProgress(), ...parsed };
+    const merged = { ...defaultProgress(), ...parsed };
+    merged.tutor = {
+      ...defaultProgress().tutor,
+      ...(parsed.tutor && typeof parsed.tutor === "object" && !Array.isArray(parsed.tutor)
+        ? parsed.tutor
+        : {}),
+    };
+    return merged;
   } catch (error) {
     return defaultProgress();
   }
